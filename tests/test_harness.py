@@ -19,6 +19,14 @@ ok("chặn khoá lạ", any("unknown" in e for e in K.check(sua(tray__flor=2))))
 ok("chặn trị vô lý (nhầm đơn vị)", bool(K.check(sua(chip__x=5.25))))
 ok("chặn số không khai nguồn", bool(K.check(sua(chip__source={}))))
 ok("chặn gờ đỡ chạm vùng bi", any("balls" in e for e in K.check(sua(tray__ledge_in=1.0))))
+ok("chặn ghi datasheet mà không có bằng chứng", any("evidence.mass_g" in e for e in K.check(sua(chip__source={**G["chip"]["source"], "mass_g": "datasheet"}))))
+ok("chặn giả định khi chưa tìm trên mạng", any("Search the web first" in e for e in K.check(sua(chip__search_log=[]))))
+ok("nguồn chưa đối chiếu được thì vẫn là giả định", any("ball_pitch" in x for x in K.assumed(G)) and not any("ball_pitch" in x for x in K.assumed(G, {"ball_pitch": ""})))
+os.environ["TRAY_CONFIG"] = R + "/configs/fbga2597.json"; import importlib; importlib.reload(K); import evidence as EV; del os.environ["TRAY_CONFIG"]
+kho = {"u": b"<p>Body 52.5 x 52.5 mm,\n1-mm ball pitch</p>"}
+ok("trích đúng thì nhận", EV.kiem("ball_pitch", 1.0, dict(url="u", quote="1-mm ball pitch"), kho) == "")
+ok("trích bịa thì loại", "not found" in EV.kiem("mass_g", 40, dict(url="u", quote="Weight: 40 g typical"), kho))
+ok("trích thật nhưng khác số thì loại", "does not contain" in EV.kiem("ball_pitch", .8, dict(url="u", quote="1-mm ball pitch"), kho))
 v = {k: x[1] for k, x in K.GATES["sim"].items()}
 ok("cổng: đúng ngưỡng thì đạt", all(x[0] for x in K.judge("sim", v).values()))
 ok("cổng: chip rơi ra thì trượt", not K.judge("sim", {**v, "covered_escapes": 1})["covered_escapes"][0])

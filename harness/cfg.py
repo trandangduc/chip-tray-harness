@@ -11,7 +11,27 @@ SCHEMA = {
  "tolerance_3sigma": dict(chip_height=(.02,1), print_height=(.05,1), chip_size=(.02,1), pocket_size=(.05,1), floor_warp=(.03,1), first_layer=(.03,1)),
  "print": dict(nozzle=(.2,1), layer=(.05,.4), first_layer=(.1,.5), perimeters=(2,10), bottom_solid_layers=(3,60), elephant_foot=(0,.5), brim=(0,20), bed_x=(100,600), bed_y=(100,600), temp=(180,300), bed_temp=(20,120)),
 }
-EXTRA = {"chip": {"source", "notes"}, "tray": set(), "material": {"source"}, "tolerance_3sigma": {"source"}, "print": {"infill"}}
+EXTRA = {"chip": {"source", "notes", "part", "evidence", "search_log"}, "tray": set(), "material": {"source"}, "tolerance_3sigma": {"source"}, "print": {"infill"}}
+
+# Tìm gì cho từng số còn thiếu. In ra cho AI, không trông vào việc nó tự nhớ.
+HINT = dict(x="package outline drawing, dimension D", y="package outline drawing, dimension E", height_total="package outline drawing, dimension A (does it include balls?)", ball_height="package outline drawing, A1 / standoff",
+  substrate_thickness="package outline drawing, A2 minus lid, or side-view photo", lid_size="package outline drawing or a scaled top-view photo", ball_field="(balls_per_side - 1) x pitch + ball diameter", ball_pitch="package drawing, dimension e",
+  balls_per_side="ball map / pinout", ball_diameter="package drawing, dimension b", mass_g="material declaration or distributor page")
+
+def check_search(h, src):
+    e = []; part = h.get("part"); log = h.get("search_log", []); ev = h.get("evidence", {})
+    if not isinstance(part, str): return ['chip.part: give the manufacturer part number, or "" if there is no real part']
+    for k, s in src.items():
+        if s == "datasheet":
+            v = ev.get(k, {})
+            if not v.get("url") or len(v.get("quote", "")) < 12: e.append(f"chip.evidence.{k}: source is datasheet, so give url, page (PDF) and a verbatim quote of 12+ characters")
+    thieu = [k for k in SCHEMA["chip"] if src.get(k) == "assumed"]
+    tot = [x for x in log if isinstance(x, dict) and x.get("where") and len(x.get("result", "")) >= 10]
+    if part and thieu and len({x["where"] for x in tot}) < 3:
+        e.append(f"chip.search_log: {len(thieu)} values are assumed for a real part. Search the web first and log at least 3 different places as {{where, result}}. Still missing:")
+        e += [f"    {k}: look for {HINT[k]}" for k in thieu]
+        e.append(f'    try: "{part} package outline drawing", "{part} datasheet pdf mechanical", manufacturer site, web.archive.org copy, distributor pages, photos, same-package parts')
+    return e
 
 def check(c):
     e = []
@@ -26,6 +46,7 @@ def check(c):
     src = c.get("chip", {}).get("source", {})
     for k in SCHEMA["chip"]:
         if src.get(k) not in SOURCES: e.append(f"chip.source.{k}: must be one of {SOURCES}")
+    e += check_search(c.get("chip", {}), src)
     for s in ("material", "tolerance_3sigma"):
         if c.get(s, {}).get("source") not in SOURCES: e.append(f"{s}.source: must be one of {SOURCES}")
     if not e:
@@ -36,8 +57,10 @@ def check(c):
         if h["lid_size"] > min(h["x"], h["y"]): e.append("chip: lid_size larger than the body")
     return e
 
-def assumed(c):
-    return [f"chip.{k}" for k in SCHEMA["chip"] if c["chip"]["source"][k] == "assumed"] + [s for s in ("material", "tolerance_3sigma") if c[s]["source"] == "assumed"]
+def assumed(c, checked=None):
+    """Số giả định, cộng số khai datasheet mà chưa mở nguồn đối chiếu được."""
+    s = c["chip"]["source"]; ck = checked or {}
+    return [f"chip.{k}" for k in SCHEMA["chip"] if s[k] == "assumed"] + [f"chip.{k} (source not confirmed)" for k in SCHEMA["chip"] if s[k] == "datasheet" and ck.get(k, "x")] + [s for s in ("material", "tolerance_3sigma") if c[s]["source"] == "assumed"]
 
 def stamp(path):
     """Dấu vân tay cấu hình + mã nguồn: kết quả cũ hơn mã/cấu hình hiện tại là vô hiệu."""

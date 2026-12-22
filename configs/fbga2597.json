@@ -21,11 +21,37 @@
       "lid_size": "assumed",
       "ball_field": "assumed",
       "ball_pitch": "datasheet",
-      "balls_per_side": "datasheet",
+      "balls_per_side": "assumed",
       "ball_diameter": "assumed",
       "mass_g": "assumed"
     },
-    "notes": "height_total 4.3 from the requirement, but it is NOT confirmed that it includes the balls. lid_size read from a photo."
+    "notes": "height_total 4.3 comes from the requirement, but it is not confirmed that it includes the balls. lid_size read from a photo. balls_per_side: 51 x 51 minus 4 corners = 2597, inferred from the ball count.",
+    "part": "Achronix Speedster22i HD1000 FBGA2597",
+    "evidence": {
+      "ball_pitch": {
+        "url": "https://web.archive.org/web/2015id_/http://www.achronix.com/wp-content/uploads/docs/Speedster22iHD_FPGA_Family_DS004.pdf",
+        "page": 2,
+        "quote": "FBGA2597 (52.5-mm x 52.5-mm, 1-mm ball pitch)"
+      }
+    },
+    "search_log": [
+      {
+        "where": "https://www.cta.ru/articles/soel/2014/%202014-7/4276/",
+        "result": "body 52.5 x 52.5 mm in a caption, photo of top and ball side, no height or drawing"
+      },
+      {
+        "where": "achronix.com DS005 datasheet",
+        "result": "site returned an HTML page instead of the PDF"
+      },
+      {
+        "where": "web.archive.org copy of DS004",
+        "result": "opened, 59 pages: size and pitch on page 2, no package outline drawing found"
+      },
+      {
+        "where": "web search for the package outline drawing",
+        "result": "only size and pitch, no drawing with height or lid"
+      }
+    ]
   },
   "tray": {
     "floor": 2.4,

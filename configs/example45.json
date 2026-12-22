@@ -20,12 +20,13 @@
       "substrate_thickness": "assumed",
       "lid_size": "assumed",
       "ball_field": "assumed",
-      "ball_pitch": "datasheet",
-      "balls_per_side": "datasheet",
+      "ball_pitch": "assumed",
+      "balls_per_side": "assumed",
       "ball_diameter": "assumed",
       "mass_g": "assumed"
     },
-    "notes": "Example from the README, not a real part."
+    "notes": "Example from the README, not a real part.",
+    "part": ""
   },
   "tray": {
     "floor": 2.4,

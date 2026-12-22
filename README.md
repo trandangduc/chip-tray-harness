@@ -15,6 +15,8 @@ Câu mẫu:
 
 > Đọc AGENTS.md. Làm khay cho chip 45 × 45 mm, cao 3,2 mm đã gồm bi 0,45 mm, bi phủ 43 × 43 mm, nắp 33 mm, nặng 25 g. Chạy đủ các bước, sửa tới khi không còn cổng FAIL, rồi nói rõ số nào còn giả định.
 
+AI phải tự lên mạng tìm datasheet và kích thước chip. Code ép việc đó: số ghi "datasheet" phải kèm link, trang và câu trích, và bộ harness tự mở lại nguồn để đối chiếu; số nào còn giả định thì phải khai đã tìm ở ít nhất 3 nơi. Muốn chắc nhất thì đặt file datasheet vào `evidence/`. AI cần có công cụ tìm web.
+
 ## Chạy tay
 
 ```bash
@@ -45,6 +47,7 @@ Ghi một phép thử thật: `python harness.py record flip_shake pass "An lắ
 | `configs/*.json` | Mọi số liệu chip, khay, vật liệu, sai số; mỗi số chip khai nguồn |
 | `requirements.json` | Yêu cầu nào do cổng nào chứng minh |
 | `harness/gates.json` | Ngưỡng đạt, có bài thử khoá lại |
+| `harness/evidence.py` | Mở lại nguồn, kiểm câu trích và con số |
 | `harness/model.py` | Hình 3D (CadQuery) |
 | `harness/fem.py` | Độ cứng, ứng suất (scikit-fem + Gmsh), sai số Monte Carlo, phân tích "nếu số giả định sai" |
 | `harness/motion.py` | Lật, rung, sốc (MuJoCo) |

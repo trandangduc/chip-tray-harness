@@ -3,6 +3,7 @@
 
   python harness.py all [--config F]        chạy hết
   python harness.py build|fem|sim|print     chạy một bước (sim cần fem trước)
+  python harness.py evidence                mở lại nguồn, đối chiếu câu trích
   python harness.py report                  chấm lại từ kết quả đã có
   python harness.py record TEST pass|fail "ghi chú"   ghi một phép thử vật lý NGƯỜI đã làm
   python harness.py release                 chỉ cho phát hành khi đủ đo thật + thử thật
@@ -31,7 +32,7 @@ def cham(cp, c, out):
     ph = os.path.join(ROOT, "physical", c["name"] + ".json"); P = rd(ph) if os.path.exists(ph) else {}
     hop = K.hashlib.sha256(json.dumps(c, sort_keys=True).encode()).hexdigest()[:16]
     P = {k: v for k, v in P.items() if v["config"] == hop}                    # đổi thiết kế thì phép thử cũ hết hiệu lực
-    can = sorted({t for v in req.values() for t in v["physical"]}); gd = K.assumed(c)
+    can = sorted({t for v in req.values() for t in v["physical"]}); ef = out + "/evidence.json"; ev = rd(ef) if os.path.exists(ef) else {}; ck = ev.get("checked") if ev.get("stamp") == st else None; gd = K.assumed(c, ck)
     truot = [g for g, x in G.items() if not x[0]] + [f"physical.{t}" for t in can if P.get(t, {}).get("result") == "fail"]
     thieu = [k for k in BUOC if k not in R]; chua = [t for t in can if t not in P]
     kl = "FAIL" if truot else "INCOMPLETE" if thieu else "SIMULATED_ONLY" if gd or chua else "VERIFIED"
@@ -44,6 +45,9 @@ def bao_cao(cp, c, out):
     if T["failed"]: d += ["**Failed:** " + ", ".join(T["failed"]), ""]
     if T["missing"]: d += ["**Not run or stale:** " + ", ".join(T["missing"]), ""]
     d += ["**Assumed, not measured:** " + (", ".join(T["assumed"]) or "none"), "", "**Physical tests still needed:** " + (", ".join(T["physical_missing"]) or "none"), "", "## Requirements", "", "| Requirement | State |", "|---|---|"] + [f"| {a} | {b} |" for a, b in T["requirements"].items()]
+    h = c["chip"]; d += ["", "## Where the chip numbers come from", "", "| Value | | Source | Evidence |", "|---|---|---|---|"]
+    for k in K.SCHEMA["chip"]: x = h.get("evidence", {}).get(k, {}); d.append(f"| {k} | {h[k]} | {h['source'][k]} | {(x.get('url', '') + (' p.' + str(x['page']) if x.get('page') else '') + ': ' + x.get('quote', '')).replace('|', '/') if x else ''} |")
+    if h.get("search_log"): d += ["", "Searched:", ""] + [f"- {x['where']}: {x['result']}" for x in h["search_log"]]
     d += ["", "## Gates", "", "| Gate | Result | Value | Need |", "|---|---|---|---|"] + [f"| {k}.{g} | {'PASS' if x[0] else '**FAIL**'} | {x[1]} | {x[2]} |" for k, v in R.items() for g, x in v["gates"].items()]
     if "fem" in R: d += ["", "## If an assumption is wrong", "", "| Case | Hold N | Worst hold N | Latch safety | Holds contact up to g | |", "|---|---|---|---|---|---|"] + ["| " + " | ".join(str(x) for x in w.values()) + " |" for w in R["fem"]["what_if"]]
     if "sim" in R: d += ["", "## Motion cases", "", "| Case | Preload mm | Max move xyz mm | Escaped |", "|---|---|---|---|"] + [f"| {b['case']} | {b['preload']} | {b['max_move']} | {'YES' if b['escaped'] else 'no'} |" for b in R["sim"]["cases"]]
@@ -65,7 +69,7 @@ def chay(ks, cp, out):
     ps = []
     for k in ks:
         if os.path.exists(f"{out}/{k}.json"): os.remove(f"{out}/{k}.json")
-        ps.append((k, time.time(), subprocess.Popen([PY, BUOC[k]], cwd=H, env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")))
+        ps.append((k, time.time(), subprocess.Popen([PY, {**BUOC, "evidence": "evidence.py"}[k]], cwd=H, env=e, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")))
     loi = False
     for k, t, p in ps:
         o = p.communicate()[0]; print(f"\n== {k}  ({time.time()-t:.0f}s)\n" + "\n".join(l for l in o.splitlines() if "C_CONTIGUOUS" not in l), flush=True)
@@ -74,7 +78,7 @@ def chay(ks, cp, out):
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument("cmd", choices=["all", "report", "record", "release", "web", *BUOC]); a.add_argument("rest", nargs="*"); a.add_argument("--config", default=ROOT + "/configs/fbga2597.json"); a.add_argument("--port", type=int, default=8000)
+    a.add_argument("cmd", choices=["all", "report", "record", "release", "web", "evidence", *BUOC]); a.add_argument("rest", nargs="*"); a.add_argument("--config", default=ROOT + "/configs/fbga2597.json"); a.add_argument("--port", type=int, default=8000)
     a = a.parse_args(); cp = os.path.abspath(a.config); c = rd(cp); e = K.check(c)
     if e: print("Config invalid:\n  " + "\n  ".join(e)); return 2
     out = f"{ROOT}/out/{c['name']}"; os.makedirs(out, exist_ok=True)
@@ -85,8 +89,8 @@ def main():
         os.makedirs(ROOT + "/physical", exist_ok=True); f = f"{ROOT}/physical/{c['name']}.json"; P = rd(f) if os.path.exists(f) else {}
         P[a.rest[0]] = dict(result=a.rest[1], note=a.rest[2], date=str(datetime.date.today()), config=K.hashlib.sha256(json.dumps(c, sort_keys=True).encode()).hexdigest()[:16]); wr(f, json.dumps(P, ensure_ascii=False, indent=1))
     loi = False
-    if a.cmd == "all": loi = chay(["build"], cp, out) or chay(["fem", "print"], cp, out) or chay(["sim"], cp, out)
-    elif a.cmd in BUOC: loi = chay([a.cmd], cp, out)
+    if a.cmd == "all": loi = chay(["evidence", "build"], cp, out) or chay(["fem", "print"], cp, out) or chay(["sim"], cp, out)
+    elif a.cmd in BUOC or a.cmd == "evidence": loi = chay([a.cmd], cp, out)
     T = bao_cao(cp, c, out)
     if a.cmd == "release":
         if T["verdict"] != "VERIFIED": print("\nRELEASE REFUSED: measure every assumed value and record every physical test first."); return 3
