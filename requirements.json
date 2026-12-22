@@ -1,0 +1,10 @@
+{
+  "_doc": "Every requirement must point at gates that prove it, or list what only a physical test can prove. The report fails if a gate named here does not exist.",
+  "R1 underside of chip touches nothing": {"gates": ["build.ball_to_tray_mm", "build.tray_chip_collision_mm3", "build.hard_stop_before_balls_mm", "sim.pad_to_upper_balls_mm"], "physical": []},
+  "R2 corners never touched": {"gates": ["build.ledge_to_corner_mm"], "physical": ["drop_boxed"]},
+  "R3 chip held during transport": {"gates": ["fem.loose_chip_percent", "fem.worst_hold_force_N", "sim.covered_escapes", "sim.seat_offset_mm", "sim.static_flip_movement_mm"], "physical": ["flip_shake"]},
+  "R4 two-finger pick on two outer edges": {"gates": ["build.short_ledge_length_mm"], "physical": ["pick_by_hand"]},
+  "R5 trays stack, upper tray is the lid": {"gates": ["build.stack_contact_zones", "build.stack_contact_max_mm3", "build.pad_covers_lid_mm"], "physical": ["fit_two_trays"]},
+  "R6 trays lock together": {"gates": ["fem.latch_safety_factor", "fem.latch_stress_ratio", "fem.pad_stress_ratio_at_hard_stop"], "physical": ["latch_20_cycles"]},
+  "R7 PETG print, one piece, no support": {"gates": ["build.solids", "build.watertight", "build.steep_overhang_mm2", "print.support_toolpath_mm", "print.overhang_perimeter_mm"], "physical": ["fit_two_trays"]}
+}

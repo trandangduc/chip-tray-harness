@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Khay 4 chip xếp chồng</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f1c);--ink:light-dark(#12211f,#e9f2ef);--mu:light-dark(#4c605c,#a5bab5);--ln:light-dark(#cfdcd8,#28453f);--ac:light-dark(#c2410c,#ff9a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.san{background:#0d3b36;color:#fff}
+.w{max-width:1240px;margin:auto;padding:24px max(16px,3vw)}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;font-weight:800;margin:0 0 8px;text-wrap:balance}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.15;font-weight:800;margin:0 0 14px}
+.san p{margin:0;max-width:68ch;color:#d3e6e1}
+#v{position:relative;height:min(62vh,620px);min-height:360px;margin-top:16px;border-radius:14px;overflow:hidden;background:#08302b;touch-action:none}
+#v canvas{display:block;outline-offset:-3px}#cho{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px}
+.hg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:600 15px/1.2 inherit;font-family:inherit;min-height:44px;padding:8px 15px;border-radius:9px;border:1px solid #5d8c84;background:#124c45;color:#fff;cursor:pointer}
+button:hover{background:#1a6158}button[aria-pressed=true]{background:#ff8a3d;border-color:#ff8a3d;color:#1c0d02}
+:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+[hidden]{display:none!important}
+.tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 28px;margin-top:10px}
+label{display:block;font-weight:600;font-size:15px}input[type=range]{width:100%;height:36px;accent-color:#ff8a3d}
+#sl{min-height:1.6em;font-variant-numeric:tabular-nums;font-weight:600}#ghi{min-height:3.1em;margin-top:8px!important}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--ln);vertical-align:top}
+td:nth-child(2){font-weight:600;font-variant-numeric:tabular-nums}
+.hai{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:36px}
+.do{background:#ff8a3d;color:#1c0d02}.do li{margin:7px 0}.do ul{padding-left:20px;margin:0;max-width:75ch}
+.mu{color:var(--mu)}ol,.y{padding-left:20px;margin:0}ol li,.y li{margin:8px 0}
+.tf{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border:1px solid #5d8c84;border-radius:9px;background:#124c45;color:#fff;font-weight:600;font-size:15px;text-decoration:none}.xau{color:var(--ac);font-weight:800}</style></head><body>
+<div class="san"><div class="w">
+<h1>Khay 4 chip <span id="ten"></span>, xếp chồng</h1>
+<p>Kéo để xoay, lăn chuột hoặc chụm hai ngón để phóng to, chuột phải để dời hình.</p>
+<div id="v"><div id="cho">Đang tải mô hình 3D…</div></div>
+<div class="hg" id="nut"></div>
+<div class="hg"><b>Xem mô phỏng:</b><span class="hg" id="mp" style="margin:0"></span></div>
+<p id="ghi" aria-live="polite"></p><p id="sl"></p>
+<div class="tr">
+<label for="nhac">Nhấc khay trên: <span id="nhacv"></span><input type="range" id="nhac" min="0" max="60" step="0.5" value="38"></label>
+<label for="cat">Mặt cắt ngang: <span id="catv"></span><input type="range" id="cat" min="-82" max="82" step="0.25" value="82"></label>
+</div>
+<div class="hg"><button id="btren" aria-pressed="true">Hiện khay trên</button><button id="bchip" aria-pressed="true">Hiện chip</button></div>
+<div class="hg"><a class="tf" href="tray.stl" download>Tải STL (để in)</a><a class="tf" href="tray.step" download>Tải STEP (CAD)</a><a class="tf" href="assembly.step" download>Tải STEP 2 khay kèm chip</a><a class="tf" href="report.md" download>Tải báo cáo</a></div>
+</div></div>
+
+<div class="do"><div class="w"><h2 id="kl"></h2><ul id="gd"></ul></div></div>
+<div class="w hai" style="padding-top:36px"><section><h2>Thông số</h2><table id="ts"></table></section>
+<section><h2>Các cổng kiểm</h2><div style="overflow-x:auto"><table id="cg"></table></div></section>
+<section><h2>Lật, rung, sốc</h2><table id="mpb"></table></section>
+<section><h2>Trước khi dùng thật</h2><ul class="y"><li>Đo chip thật và thay các số giả định rồi chạy lại.</li><li>In thử 2 khay, thử với chip hỏng.</li><li>Dùng PETG loại ESD-safe cho linh kiện nhạy tĩnh điện.</li><li>Luôn đậy khay nắp trước khi di chuyển; gửi đi thì quấn đai và chèn mút.</li></ul></section></div>
+<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const $=i=>document.getElementById(i),vn=n=>String(n).replace('.',','),es=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const C=CFG.chip,T=CFG.tray,R=KQ.results,B=R.build,H=B.H,PX=B.PX,PY=B.PY,zd=B.Z0,zn=zd+C.substrate_thickness,zt=T.floor+T.ball_clearance+C.height_total,hn=zt-zn,TM=B.TAM+.05,XC=PX;
+const hang=a=>a.map(r=>'<tr>'+r.map(c=>`<td>${es(c)}</td>`).join('')+'</tr>').join('');
+$('ten').textContent=CFG.name.toUpperCase();$('kl').textContent='Kết luận: '+KQ.verdict;
+$('gd').innerHTML='<li>Số đang giả định, chưa đo: '+es(KQ.assumed.join('; ')||'không có')+'</li>'+["Phép thử thật còn thiếu: "+(KQ.physical_missing.join("; ")||"không")].concat(KQ.failed.map(x=>"Chưa đạt: "+x)).map(x=>`<li><b>${es(x)}</b></li>`).join('');
+$('ts').innerHTML=hang([['Chip',`${vn(C.x)} × ${vn(C.y)} × ${vn(C.height_total)} mm`],['Khay',B.size.map(vn).join(' × ')+' mm (cao tính cả chốt)'],['Mỗi tầng chồng',vn(B.pitch_z)+' mm'],['Tấm ép',vn(B.pad_size)+' mm vuông, độ cứng '+vn(R.fem.pad_stiffness)+' N/mm'],['Lực giữ mỗi chip',vn(R.fem.hold_force_N.nominal)+' N, xấu nhất '+vn(R.fem.hold_force_N.worst)+' N'],['Nhấc thẳng để bung chốt',vn(R.fem.latch_release_N)+' N'],...(R.print?[['Nhựa',vn(R.print.weight_g)+' g'],['Thời gian in',R.print.time]]:[])]);
+$('cg').innerHTML=Object.entries(R).flatMap(([k,v])=>Object.entries(v.gates).map(([g,x])=>`<tr><td>${es(g)}</td><td class="${x[0]?'':'xau'}">${x[0]?'Đạt':'KHÔNG ĐẠT'}</td><td>${es(x[1])}</td><td class="mu">${es(x[2])}</td></tr>`)).join('');
+$('mpb').innerHTML=hang(R.sim.cases.filter(c=>c.preload>.1).map(c=>[c.case,c.escaped?'Rơi ra':'Dịch tối đa '+vn(Math.max(...c.max_move))+' mm']));
+const giai=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const run=()=>{
+ const box=$('v'),re=new THREE.WebGLRenderer({antialias:true});re.setPixelRatio(Math.min(devicePixelRatio,2));re.localClippingEnabled=true;re.setClearColor(0x08302b);
+ $('cho').remove();box.append(re.domElement);
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,8,1500);cam.up.set(0,0,1);
+ const ct=new THREE.OrbitControls(cam,re.domElement);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x4a6660,.62));const l=new THREE.DirectionalLight(0xffffff,.42);cam.add(l);l.position.set(-120,160,60);sc.add(cam);const l2=new THREE.DirectionalLight(0xffffff,.16);l2.position.set(100,-60,200);sc.add(l2);
+ const pl=new THREE.Plane(new THREE.Vector3(-1,0,0),82),cp=[pl];
+ const dv=new DataView(giai(KHAY_STL).buffer),n=dv.getUint32(80,true),P=new Float32Array(n*9);
+ for(let i=0;i<n;i++)for(let k=0;k<9;k++)P[i*9+k]=dv.getFloat32(84+i*50+12+k*4,true);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.computeVertexNormals();
+ const g2=g.clone(),Q=g2.attributes.position,Z=P.slice(),tam=[];for(let i=0;i<n*3;i++)if(Z[i*3+2]<T.floor+.01&&Math.abs(Math.abs(Z[i*3])-PX)<TM&&Math.abs(Math.abs(Z[i*3+1])-PY)<TM)tam.push(i);
+ let nang=0;const congtam=d=>{if(d===nang)return;nang=d;for(const i of tam)Q.setZ(i,Z[i*3+2]+d);Q.needsUpdate=true;const l=tren.children[2];l.geometry.dispose();l.geometry=new THREE.EdgesGeometry(g2,28)};
+ const vat=(geo,mau,trong)=>{const o=new THREE.Group();o.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:mau,roughness:.65,clippingPlanes:cp})),new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:trong,side:THREE.BackSide,clippingPlanes:cp})));return o};
+ const khay=(g,m,t,e)=>{const o=vat(g,m,t);o.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,28),new THREE.LineBasicMaterial({color:e,transparent:true,opacity:.55,clippingPlanes:cp})));return o};
+ const W=new THREE.Group();sc.add(W);const duoi=khay(g,0xf1e9da,0xb9a98a,0x5b5140),tren=khay(g2,0xff8a3d,0xb14c0e,0x6b2c05);W.add(duoi,tren);
+ const chips=new THREE.Group();W.add(chips);
+ const de=new THREE.BoxGeometry(C.x,C.y,C.substrate_thickness),nap=new THREE.BoxGeometry(C.lid_size,C.lid_size,hn),bi=new THREE.SphereGeometry(C.ball_diameter/2,8,6),mb=new THREE.MeshStandardMaterial({color:0xd9dce0,roughness:.35,metalness:.3,clippingPlanes:cp}),M=new THREE.Matrix4();
+ const nb=C.balls_per_side,mid=(nb-1)/2;const dau=new THREE.CircleGeometry(1.4,20);
+ for(const x of[-PX,PX])for(const y of[-PY,PY]){const o=new THREE.Group(),bs=new THREE.InstancedMesh(bi,mb,nb*nb);let q=0;o.userData={x,y};o.position.set(x,y,0);const a=vat(de,0x12806f,0x0a4a40);a.position.z=zd+C.substrate_thickness/2;const b=vat(nap,0xc9ccc8,0x8b8f8a);b.position.z=zn+hn/2;const c=new THREE.Mesh(dau,new THREE.MeshBasicMaterial({color:0x222222,clippingPlanes:cp}));c.position.set(-C.lid_size*.4,C.lid_size*.4,zt+.02);
+  for(let i=0;i<nb;i++)for(let j=0;j<nb;j++)bs.setMatrixAt(q++,M.makeTranslation((i-mid)*C.ball_pitch,(j-mid)*C.ball_pitch,zd-C.ball_height+C.ball_diameter/2));bs.frustumCulled=false;o.add(a,b,c,bs);chips.add(o)}
+ let doi=1;const ve=()=>{doi=1};
+ const datcat=()=>{pl.constant=+$('cat').value;$('catv').textContent=+$('cat').value>=82?'không cắt':'x = '+vn($('cat').value)+' mm';ve()};
+ const datnhac=()=>{tren.position.z=H+.03+ +$('nhac').value;congtam(Math.max(0,T.preload+.02-$('nhac').value));$('nhacv').textContent=+$('nhac').value?vn($('nhac').value)+' mm':'đã gài khít';ve()};
+ const bat=(b,o,v)=>{o.visible=v;b.setAttribute('aria-pressed',v);ve()};
+ $('cat').oninput=datcat;$('nhac').oninput=datnhac;$('btren').onclick=()=>bat($('btren'),tren,!tren.visible);$('bchip').onclick=()=>bat($('bchip'),chips,!chips.visible);
+ const G=[
+ ['Toàn cảnh',[-170,-250,210],[0,0,18],38,82,1,1,'Khay cam bên trên vừa là khay, vừa là nắp cho 4 chip ở khay dưới.'],
+ ['Một khay',[-110,-190,250],[0,0,0],38,82,0,1,'Chip nằm trong ổ. Hai bên mỗi chip có hốc để đưa hai ngón tay vào kẹp mép.'],
+ ['Ổ trống',[-20,-75,75],[37,-30,2],38,82,0,0,'Gờ đỡ chỉ ở giữa các cạnh. Bốn góc ổ không có gì chạm vào chip.'],
+ ['Chỗ đỡ chip',[72,-14,13],[XC,-3,5.5],0,XC,1,1,'Mặt cắt: mép dưới của đế xanh gác lên vát 45°, bi treo tự do phía trên sàn.'],
+ ['Chốt gài',[75,140,42],[42,64,12],14,82,1,1,'Đầu lò xo có nấc móc vào rãnh của khay trên. Kéo đầu lò xo ra ngoài để mở.'],
+ ['Mặt cắt chốt',[90,78,20],[41,62,10],0,41.5,1,1,'Nấc 45° của khay dưới ép vào rãnh khay trên, giữ hai khay không rơ.'],
+ ['Tấm ép',[90,-60,-75],[37,-30,10],45,82,1,0,'Sàn khay có khe cắt tạo tấm vuông treo trên 4 tay lò xo. Khi gài, tấm bị nắp chip đẩy lên và ép giữ chip.'],
+ ['Mặt đáy',[-120,-190,-190],[0,0,30],38,82,1,1,'Đáy phẳng, có 4 lỗ chốt và khe của tấm ép. Đây cũng là mặt nằm trên bàn in.']];
+ const xem=i=>{tinh();$('sl').textContent='';const[t,c,m,nh,ca,tr,ch,gh]=G[i],k=Math.max(1,1.45/cam.aspect);ct.target.set(...m);cam.position.set(...c.map((v,j)=>m[j]+(v-m[j])*k));$('nhac').value=nh;$('cat').value=ca;datnhac();datcat();bat($('btren'),tren,!!tr);bat($('bchip'),chips,!!ch);$('ghi').textContent=gh;[...$('nut').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));ct.update();ve()};
+ $('nut').innerHTML=G.map(x=>`<button aria-pressed="false">${x[0]}</button>`).join('');[...$('nut').children].forEach((b,i)=>b.onclick=()=>xem(i));
+ ct.addEventListener('change',ve);
+ const co=()=>{const w=box.clientWidth,h=box.clientHeight;re.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();ve()};co();const ro=new ResizeObserver(co);ro.observe(box);
+
+ const MP=[
+ ['Lật úp 360°','lat',[260,-70,60],[37,0,5],XC,6,'Cắt đôi khay để nhìn chip bên trong. Khay xoay trọn một vòng trong 3 giây. Tấm ép giữ chip nên chip không xê dịch.'],
+ ['Rung 3 g','rung',[72,-14,13],[XC,-3,7],XC,10,'Nhìn mặt cắt giữa hai chip, phát chậm 20 lần. Rung mạnh hơn vận chuyển thường, chip nhúc nhích rồi tự về giữa.'],
+ ['Sốc 30 g hất lên','soc',[72,-14,13],[XC,-3,7],XC,6,'Phát chậm khoảng 70 lần. Chip nảy lên, chạm cữ chặn của khay trên rồi trở lại chỗ.'],
+ ['Sốc 30 g ngang','ngang',[72,-14,13],[XC,-3,7],XC,6,'Phát chậm 100 lần. Chip trượt tới thành dẫn hướng rồi về giữa.'],
+ ['Không nắp, dựng đứng','mo',[190,250,110],[0,20,-10],82,7,'Khay không đậy nắp, nghiêng dần tới 90°. Chip rơi ra, nên luôn phải đậy nắp trước khi di chuyển.']];
+ let phim=null,t0=0;const tinh=()=>{phim=null;W.rotation.x=0;W.position.z=0;for(const o of chips.children){o.position.set(o.userData.x,o.userData.y,0);o.quaternion.identity()}[...$('mp').children].forEach(b=>b.setAttribute('aria-pressed',false))};
+ const khung=u=>{const K=PHIM[phim[1]].k,f=u*(K.length-1),i=Math.min(K.length-2,f|0),e=f-i,k=K[i].map((v,c)=>v+(K[i+1][c]-v)*e);
+  for(const o of chips.children){o.position.set(o.userData.x+k[0],o.userData.y+k[1],k[2]);o.quaternion.set(k[4],k[5],k[6],k[3]).normalize()}
+  if(tren.visible)congtam(Math.round(k[7]*100)/100);W.rotation.x=-k[8]*Math.PI/180;$('sl').textContent='Thời gian thật: '+vn((u*PHIM[phim[1]].T).toFixed(3))+' s · chip lệch: '+vn(Math.hypot(k[0]-K[0][0],k[1]-K[0][1],k[2]-K[0][2]).toFixed(2))+' mm';ve()};
+ const chieu=i=>{const m=MP[i];xem(0);phim=m;const k=Math.max(1,1.45/cam.aspect);ct.target.set(...m[3]);cam.position.set(...m[2].map((v,j)=>m[3][j]+(v-m[3][j])*k));$('cat').value=m[4];datcat();$('nhac').value=0;datnhac();bat($('btren'),tren,m[1]!=='mo');$('ghi').textContent=m[6];[...$('nut').children].forEach(b=>b.setAttribute('aria-pressed',false));[...$('mp').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));ct.update();t0=performance.now()};
+ $('mp').innerHTML=MP.map(x=>`<button aria-pressed="false">${x[0]}</button>`).join('');[...$('mp').children].forEach((b,i)=>b.onclick=()=>chieu(i));
+ window.chieu=(i,u)=>{chieu(i);khung(u);phim=null};
+ xem(0);window.xem=xem;
+ (function f(){requestAnimationFrame(f);if(phim){const s=(performance.now()-t0)/1000/phim[5];khung(Math.min(1,s%1.2))}if(doi){doi=0;re.render(sc,cam)}})();
+};
+try{run()}catch(e){const c=$('cho')||$('v').appendChild(document.createElement('div'));c.textContent='Trình duyệt này không mở được 3D (WebGL). Hãy thử Chrome hoặc Edge mới, hoặc tải file STL.';console.error(e)}
+}</script></body></html>

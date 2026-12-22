@@ -1,0 +1,19 @@
+name: check
+on: [push, pull_request, workflow_dispatch]
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: ./setup.sh --slicer
+      - run: python tests/test_harness.py --slow
+      - run: python harness.py all
+      - if: always()
+        run: cat out/fbga2597/report.md >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: tray, path: out/fbga2597}

@@ -1,0 +1,77 @@
+{
+  "name": "fbga2597",
+  "chip": {
+    "x": 52.5,
+    "y": 52.6,
+    "height_total": 4.3,
+    "ball_height": 0.5,
+    "substrate_thickness": 1.5,
+    "lid_size": 39.0,
+    "ball_field": 50.6,
+    "ball_pitch": 1.0,
+    "balls_per_side": 51,
+    "ball_diameter": 0.6,
+    "mass_g": 40.0,
+    "source": {
+      "x": "requirement",
+      "y": "requirement",
+      "height_total": "assumed",
+      "ball_height": "assumed",
+      "substrate_thickness": "assumed",
+      "lid_size": "assumed",
+      "ball_field": "assumed",
+      "ball_pitch": "datasheet",
+      "balls_per_side": "datasheet",
+      "ball_diameter": "assumed",
+      "mass_g": "assumed"
+    },
+    "notes": "height_total 4.3 from the requirement, but it is NOT confirmed that it includes the balls. lid_size read from a photo."
+  },
+  "tray": {
+    "floor": 2.4,
+    "ball_clearance": 3.0,
+    "preload": 0.35,
+    "finger_width": 24.0,
+    "finger_gap": 22.0,
+    "wall_y": 4.0,
+    "corner_relief": 2.0,
+    "ledge_in": 0.5,
+    "ledge_out": 0.5,
+    "ledge_long": 30.0,
+    "pad_arm_width": 3.0,
+    "pad_slot": 0.7,
+    "latch_thickness": 3.0,
+    "corner_radius": 8.0
+  },
+  "material": {
+    "E_MPa": 1900.0,
+    "nu": 0.38,
+    "allow_stress_MPa": 30.0,
+    "density": 1.27,
+    "friction": 0.25,
+    "source": "assumed"
+  },
+  "tolerance_3sigma": {
+    "chip_height": 0.2,
+    "print_height": 0.15,
+    "chip_size": 0.1,
+    "pocket_size": 0.1,
+    "floor_warp": 0.1,
+    "first_layer": 0.15,
+    "source": "assumed"
+  },
+  "print": {
+    "nozzle": 0.4,
+    "layer": 0.15,
+    "first_layer": 0.2,
+    "perimeters": 4,
+    "infill": "25%",
+    "bottom_solid_layers": 16,
+    "elephant_foot": 0.15,
+    "brim": 5,
+    "bed_x": 220,
+    "bed_y": 220,
+    "temp": 240,
+    "bed_temp": 80
+  }
+}

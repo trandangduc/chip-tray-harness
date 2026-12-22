@@ -1,0 +1,98 @@
+{
+ "build": {
+  "ball_to_tray_mm": [
+   ">=",
+   0.3
+  ],
+  "ledge_to_corner_mm": [
+   ">=",
+   5
+  ],
+  "short_ledge_length_mm": [
+   ">=",
+   5
+  ],
+  "pad_covers_lid_mm": [
+   ">=",
+   0.5
+  ],
+  "hard_stop_before_balls_mm": [
+   ">=",
+   0.5
+  ],
+  "tray_chip_collision_mm3": [
+   "<=",
+   0.01
+  ],
+  "steep_overhang_mm2": [
+   "<=",
+   80
+  ],
+  "solids": [
+   "==",
+   1
+  ],
+  "watertight": [
+   "==",
+   1
+  ],
+  "stack_contact_zones": [
+   "==",
+   4
+  ],
+  "stack_contact_max_mm3": [
+   "<=",
+   2
+  ]
+ },
+ "fem": {
+  "loose_chip_percent": [
+   "<=",
+   0.5
+  ],
+  "worst_hold_force_N": [
+   "<=",
+   10
+  ],
+  "latch_safety_factor": [
+   ">=",
+   2
+  ],
+  "latch_stress_ratio": [
+   "<=",
+   1
+  ],
+  "pad_stress_ratio_at_hard_stop": [
+   "<=",
+   1
+  ]
+ },
+ "sim": {
+  "covered_escapes": [
+   "==",
+   0
+  ],
+  "seat_offset_mm": [
+   "<=",
+   0.1
+  ],
+  "static_flip_movement_mm": [
+   "<=",
+   0.1
+  ],
+  "pad_to_upper_balls_mm": [
+   ">=",
+   0.2
+  ]
+ },
+ "print": {
+  "support_toolpath_mm": [
+   "==",
+   0
+  ],
+  "overhang_perimeter_mm": [
+   "<=",
+   200
+  ]
+ }
+}
